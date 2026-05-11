@@ -1,0 +1,230 @@
+<div class="container">
+  <div class="blog-index">
+    <div class="index-header">
+      <h1>📚 My Blog</h1>
+      <p>Welcome to my blog where I share thoughts, ideas, and experiences</p>
+    </div>
+
+    <% if notice %>
+      <div class="alert alert-success"><%= notice %></div>
+    <% end %>
+
+    <% if current_user && (current_user.admin? || @posts.empty?) %>
+      <%= link_to "✨ Create New Post", new_post_path, class: "create-post-btn" %>
+    <% end %>
+
+    <div class="posts-grid">
+      <% @posts.each do |post| %>
+        <div class="post-card">
+          <div class="post-card-image">
+            <%= post.category.first if post.category %>📝
+          </div>
+          <div class="post-card-content">
+            <h2 class="post-card-title"><%= post.title %></h2>
+            <p class="post-card-excerpt">
+              <%= truncate(post.content, length: 120) %>
+            </p>
+            <div class="post-card-meta">
+              <span class="post-date">
+                📅 <%= post.created_at.strftime("%B %d, %Y") %>
+              </span>
+              <% if post.author %>
+                <span class="post-author">👤 <%= post.author %></span>
+              <% end %>
+            </div>
+            <div class="post-card-actions">
+              <%= link_to "Read More", post_path(post), class: "btn btn-primary btn-small" %>
+              <% if current_user && (current_user.admin? || current_user.id == post.user_id) %>
+                <%= link_to "Edit", edit_post_path(post), class: "btn btn-secondary btn-small" %>
+                <%= link_to "Delete", post_path(post), 
+                    method: :delete, 
+                    data: { confirm: "Are you sure?" }, 
+                    class: "btn btn-danger btn-small" %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <% if @posts.empty? %>
+      <div class="text-center" style="padding: 3rem; color: #7f8c8d;">
+        <p style="font-size: 1.1rem;">No posts yet. Be the first to create one!</p>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<style>
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .blog-index {
+    padding: 3rem 2rem;
+  }
+
+  .index-header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .index-header h1 {
+    font-size: 2.5rem;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+  }
+
+  .index-header p {
+    font-size: 1.1rem;
+    color: #7f8c8d;
+  }
+
+  .create-post-btn {
+    display: inline-block;
+    background-color: #e74c3c;
+    color: white;
+    padding: 0.8rem 1.5rem;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 600;
+    margin-bottom: 2rem;
+    transition: all 0.3s ease;
+  }
+
+  .create-post-btn:hover {
+    background-color: #c0392b;
+    transform: translateY(-2px);
+  }
+
+  .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  .post-card {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .post-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+  }
+
+  .post-card-image {
+    width: 100%;
+    height: 200px;
+    background: linear-gradient(135deg, #3498db, #e74c3c);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 3rem;
+  }
+
+  .post-card-content {
+    padding: 1.5rem;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .post-card-title {
+    font-size: 1.3rem;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .post-card-excerpt {
+    color: #7f8c8d;
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+    flex-grow: 1;
+  }
+
+  .post-card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: #95a5a6;
+    margin-bottom: 1rem;
+  }
+
+  .post-card-actions {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 0.6rem 1.2rem;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+
+  .btn-primary {
+    background-color: #3498db;
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background-color: #2980b9;
+  }
+
+  .btn-danger {
+    background-color: #e74c3c;
+    color: white;
+  }
+
+  .btn-danger:hover {
+    background-color: #c0392b;
+  }
+
+  .btn-secondary {
+    background-color: #ecf0f1;
+    color: #2c3e50;
+    border: 1px solid #bdc3c7;
+  }
+
+  .btn-secondary:hover {
+    background-color: #d5dbdb;
+  }
+
+  .btn-small {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.8rem;
+  }
+
+  .text-center {
+    text-align: center;
+  }
+
+  .alert {
+    padding: 1rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+  }
+
+  .alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+  }
+</style>
